@@ -1,4 +1,4 @@
-const CACHE_NAME = "home-shell-v1";
+const CACHE_NAME = "home-shell-v2";
 const APP_SHELL = ["./", "./index.html", "./Home.html", "./manifest.json", "./icon.svg"];
 
 self.addEventListener("install", (event) => {
