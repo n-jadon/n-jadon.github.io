@@ -4,6 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0a0a0c">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.json">
 <title>Home</title>
 
 <style>
@@ -23,8 +26,8 @@
     --line: rgba(255, 255, 255, 0.09);
     --line-strong: rgba(255, 255, 255, 0.16);
     --text: #f3f1ef;
-    --muted: #96939e;
-    --faint: #67646f;
+    --muted: #a6a3ae;
+    --faint: #86828f;
     --shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
     --glow: 0 0 0 1px color-mix(in srgb, var(--accent) 35%, transparent),
             0 12px 40px color-mix(in srgb, var(--accent) 22%, transparent);
@@ -41,12 +44,20 @@
     --line: rgba(24, 20, 18, 0.10);
     --line-strong: rgba(24, 20, 18, 0.20);
     --text: #1c1917;
-    --muted: #6b6560;
-    --faint: #948d85;
+    --muted: #5a544f;
+    --faint: #6c665f;
     --shadow: 0 24px 60px rgba(60, 45, 35, 0.18);
   }
 
   * { box-sizing: border-box; }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  input:focus-visible, textarea:focus-visible, select:focus-visible {
+    outline: none;
+  }
 
   html, body { height: 100%; }
 
@@ -306,6 +317,7 @@
     opacity: 0; transition: opacity 0.18s;
   }
   .section-head:hover .section-tools, .section-tools:focus-within { opacity: 1; }
+  .mini-btn:disabled { opacity: 0.25; cursor: default; pointer-events: none; }
   .mini-btn {
     width: 28px; height: 28px; display: grid; place-items: center;
     background: none; border: 1px solid transparent; border-radius: 8px;
@@ -333,16 +345,18 @@
     backdrop-filter: blur(16px);
     cursor: pointer;
     text-align: center;
+    text-decoration: none;
+    color: inherit;
     transition: transform 0.22s cubic-bezier(.2,.8,.2,1), background 0.22s, border-color 0.22s, box-shadow 0.22s;
   }
-  .card:hover, .card.focused {
+  .card:hover, .card.focused, .card:focus-visible {
     transform: translateY(-5px);
     background: var(--surface-2);
     border-color: color-mix(in srgb, var(--accent) 45%, transparent);
     box-shadow: var(--shadow), 0 0 0 1px color-mix(in srgb, var(--accent) 25%, transparent);
   }
   .card.focused { outline: none; }
-  .card.dragging { opacity: 0.35; }
+  .card.dragging { opacity: 0.35; pointer-events: none; }
   .card.drop-target { border-color: var(--accent); border-style: dashed; }
 
   .card .ico {
@@ -366,7 +380,7 @@
     display: flex; gap: 3px;
     opacity: 0; transition: opacity 0.16s;
   }
-  .card:hover .card-tools { opacity: 1; }
+  .card:hover .card-tools, .card:focus-within .card-tools { opacity: 1; }
   .card-tools button {
     width: 24px; height: 24px; border-radius: 8px;
     display: grid; place-items: center;
@@ -530,6 +544,7 @@
   }
   .task .box {
     width: 19px; height: 19px; border-radius: 6px; flex-shrink: 0;
+    padding: 0; background: none;
     border: 1.5px solid var(--line-strong); cursor: pointer;
     display: grid; place-items: center; font-size: 11px; color: #fff;
     transition: all 0.15s;
@@ -537,8 +552,12 @@
   .task.done .box { background: var(--accent); border-color: var(--accent); }
   .task.done .txt { color: var(--faint); text-decoration: line-through; }
   .task .txt { flex: 1; word-break: break-word; }
+  .task .txt-edit {
+    flex: 1; background: var(--surface-2); border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+    border-radius: 7px; padding: 3px 7px; color: var(--text); font: inherit; font-size: 14px; outline: none;
+  }
   .task .rm { opacity: 0; }
-  .task:hover .rm { opacity: 1; }
+  .task:hover .rm, .task:focus-within .rm { opacity: 1; }
 
   /* --- Timer --- */
   .timer-face {
@@ -584,6 +603,13 @@
     border: 1px solid rgba(229, 72, 77, 0.4);
     border-radius: 12px; padding: 11px 14px; font-size: 13px;
   }
+  .msg.err .err-actions { display: flex; gap: 8px; margin-top: 8px; }
+  .msg.err .err-btn {
+    background: rgba(255,255,255,0.08); border: 1px solid var(--line-strong); color: var(--text);
+    border-radius: 8px; padding: 4px 10px; font: inherit; font-size: 12px; cursor: pointer;
+  }
+  .msg.err .err-btn:hover { background: var(--surface-2); }
+  .msg a { color: var(--accent); text-decoration: underline; }
   .msg code {
     background: var(--surface-2); padding: 1px 5px; border-radius: 5px;
     font-family: ui-monospace, "Cascadia Mono", monospace; font-size: 0.9em;
@@ -670,6 +696,12 @@
   .field select option { background: #16151a; color: #eee; }
   html[data-theme="light"] .field select option { background: #fff; color: #222; }
   .field .hint { font-size: 11.5px; color: var(--faint); margin-top: 6px; line-height: 1.5; }
+  .check-row {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 12.5px; color: var(--muted); cursor: pointer; margin-top: 10px;
+    text-transform: none; letter-spacing: 0; font-weight: 500;
+  }
+  .check-row input { accent-color: var(--accent); cursor: pointer; }
 
   .btn {
     padding: 11px 16px; border-radius: 12px; cursor: pointer;
@@ -805,6 +837,9 @@
     .searchbar .kbd { display: none; }
     .engine-select { flex-shrink: 0; }
   }
+  @media (hover: none) {
+    .section-tools, .card-tools, .task .rm { opacity: 0.85; }
+  }
 </style>
 </head>
 
@@ -818,23 +853,23 @@
   <!-- ============ TOP BAR ============ -->
   <div class="topbar">
     <div class="brand">
-      <div class="avatar" id="avatar" title="Open settings">JS</div>
+      <button type="button" class="avatar" id="avatar" title="Open settings" aria-label="Open settings">✦</button>
       <div class="brand-text">
         <b id="brandName">Home</b>
         <span id="brandSub">your corner of the internet</span>
       </div>
     </div>
 
-    <button class="icon-btn" id="btnAddSite">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+    <button type="button" class="icon-btn" id="btnAddSite">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
       Shortcut
     </button>
-    <button class="icon-btn" id="btnAddSection">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 7h18M3 12h18M3 17h10"/></svg>
+    <button type="button" class="icon-btn" id="btnAddSection">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 7h18M3 12h18M3 17h10"/></svg>
       Section
     </button>
-    <button class="icon-btn" id="btnTheme" title="Toggle light / dark">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+    <button type="button" class="icon-btn" id="btnTheme" title="Toggle light / dark" aria-label="Toggle light or dark theme">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
     </button>
   </div>
 
@@ -843,22 +878,22 @@
     <div>
       <h1 class="greeting" id="greeting">Hello</h1>
       <div class="hero-meta">
-        <span class="pill" id="weatherPill" style="display:none"></span>
-        <button class="pill" id="weatherEnable">📍 Show weather</button>
+        <button type="button" class="pill" id="weatherPill" style="display:none" title="Refresh weather" aria-label="Current weather, click to refresh"></button>
+        <button type="button" class="pill" id="weatherEnable">📍 Show weather</button>
         <span class="pill" id="uptimePill">—</span>
       </div>
     </div>
 
     <div class="clock-wrap">
       <div class="clock" id="clock">--:--<small id="clockSec">00</small></div>
-      <button class="pill" id="dateBtn" style="margin-top:10px">
-        <span>📅</span><span id="clockDate">—</span>
+      <button type="button" class="pill" id="dateBtn" style="margin-top:10px" aria-expanded="false" aria-controls="cal">
+        <span aria-hidden="true">📅</span><span id="clockDate">—</span>
       </button>
-      <div class="cal" id="cal">
+      <div class="cal" id="cal" role="region" aria-label="Calendar">
         <div class="cal-head">
-          <button class="mini-btn" id="calPrev">‹</button>
+          <button type="button" class="mini-btn" id="calPrev" aria-label="Previous month">‹</button>
           <b id="calMonth">—</b>
-          <button class="mini-btn" id="calNext">›</button>
+          <button type="button" class="mini-btn" id="calNext" aria-label="Next month">›</button>
         </div>
         <div class="cal-grid" id="calGrid"></div>
       </div>
@@ -876,7 +911,7 @@
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
     <input id="search" placeholder="Search the web, or filter your shortcuts…" autocomplete="off" spellcheck="false">
     <span class="kbd" id="searchHint">Ctrl K</span>
-    <select class="engine-select" id="engine">
+    <select class="engine-select" id="engine" aria-label="Search engine">
       <option value="google">Google</option>
       <option value="ddg">DuckDuckGo</option>
       <option value="perplexity">Perplexity</option>
@@ -890,7 +925,7 @@
     <div class="fact-top">
       <span class="fact-tag" id="factTag">—</span>
       <span class="fact-streak" id="factStreak"></span>
-      <button class="mini-btn" id="factCollapse" title="Collapse">▾</button>
+      <button type="button" class="mini-btn" id="factCollapse" title="Collapse" aria-label="Collapse daily fact" aria-expanded="true">▾</button>
     </div>
     <div class="fact-body">
       <p class="fact-text" id="factText">—</p>
@@ -908,35 +943,35 @@
 </div>
 
 <!-- ============ DOCK ============ -->
-<div class="dock">
-  <button data-view="ai" title="Ask Claude">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 13.9 8.6 19.5 10.5 13.9 12.4 12 18 10.1 12.4 4.5 10.5 10.1 8.6z"/><path d="M18.5 16.5 19.3 18.7 21.5 19.5 19.3 20.3 18.5 22.5 17.7 20.3 15.5 19.5 17.7 18.7z"/></svg>
-    <i class="dot"></i>
+<nav class="dock" aria-label="Side panels">
+  <button type="button" data-view="ai" title="Ask Claude" aria-label="Ask Claude">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 13.9 8.6 19.5 10.5 13.9 12.4 12 18 10.1 12.4 4.5 10.5 10.1 8.6z"/><path d="M18.5 16.5 19.3 18.7 21.5 19.5 19.3 20.3 18.5 22.5 17.7 20.3 15.5 19.5 17.7 18.7z"/></svg>
+    <i class="dot" aria-hidden="true"></i>
   </button>
-  <button data-view="tasks" title="Tasks">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 7 2 2 4-4"/><path d="m3 17 2 2 4-4"/><path d="M13 7h8M13 17h8"/></svg>
-    <i class="dot"></i>
+  <button type="button" data-view="tasks" title="Tasks" aria-label="Tasks">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 7 2 2 4-4"/><path d="m3 17 2 2 4-4"/><path d="M13 7h8M13 17h8"/></svg>
+    <i class="dot" aria-hidden="true"></i>
   </button>
-  <button data-view="notes" title="Notes">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h9l5 5v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z"/><path d="M14 3v5h5M8 13h8M8 17h5"/></svg>
-    <i class="dot"></i>
+  <button type="button" data-view="notes" title="Notes" aria-label="Notes">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h9l5 5v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z"/><path d="M14 3v5h5M8 13h8M8 17h5"/></svg>
+    <i class="dot" aria-hidden="true"></i>
   </button>
-  <button data-view="timer" title="Focus timer">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>
-    <i class="dot"></i>
+  <button type="button" data-view="timer" title="Focus timer" aria-label="Focus timer">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>
+    <i class="dot" aria-hidden="true"></i>
   </button>
-  <button data-view="settings" title="Settings">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-2.7 1.1v.3a2 2 0 1 1-4 0v-.2a1.6 1.6 0 0 0-2.8-1.1l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.6 1.6 0 0 0 3.5 15a2 2 0 1 1 0-4h.2a1.6 1.6 0 0 0 1.1-2.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.6 1.6 0 0 0 10.4 4.5a2 2 0 1 1 4 0v.2a1.6 1.6 0 0 0 2.7 1.1l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0 1.1 2.7h.3a2 2 0 1 1 0 4h-.2a1.6 1.6 0 0 0-1.7 1.1Z"/></svg>
-    <i class="dot"></i>
+  <button type="button" data-view="settings" title="Settings" aria-label="Settings">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-2.7 1.1v.3a2 2 0 1 1-4 0v-.2a1.6 1.6 0 0 0-2.8-1.1l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.6 1.6 0 0 0 3.5 15a2 2 0 1 1 0-4h.2a1.6 1.6 0 0 0 1.1-2.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.6 1.6 0 0 0 10.4 4.5a2 2 0 1 1 4 0v.2a1.6 1.6 0 0 0 2.7 1.1l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0 1.1 2.7h.3a2 2 0 1 1 0 4h-.2a1.6 1.6 0 0 0-1.7 1.1Z"/></svg>
+    <i class="dot" aria-hidden="true"></i>
   </button>
-</div>
+</nav>
 
 <!-- ============ PANEL ============ -->
-<aside class="panel" id="panel">
+<aside class="panel" id="panel" role="dialog" aria-labelledby="panelTitle" aria-hidden="true">
   <div class="panel-head">
     <h3 id="panelTitle">Panel</h3>
-    <button class="mini-btn" id="panelExtra" style="display:none"></button>
-    <button class="mini-btn" id="panelClose">✕</button>
+    <button type="button" class="mini-btn" id="panelExtra" style="display:none"></button>
+    <button type="button" class="mini-btn" id="panelClose" aria-label="Close panel">✕</button>
   </div>
 
   <!-- AI view has its own flex layout, so it lives outside .panel-body -->
@@ -1046,6 +1081,19 @@
         </div>
       </div>
 
+      <div class="field">
+        <label>Weather</label>
+        <div class="seg" id="weatherUnitSeg">
+          <button type="button" data-unit="C">°C Celsius</button>
+          <button type="button" data-unit="F">°F Fahrenheit</button>
+        </div>
+        <div class="btn-row" style="margin-top:10px">
+          <button type="button" class="btn" id="btnWeatherRefresh">Refresh weather</button>
+          <button type="button" class="btn ghost" id="btnWeatherClear">Clear location</button>
+        </div>
+        <div class="hint" id="weatherSettingsHint">Location is optional and stored only in this browser.</div>
+      </div>
+
       <div class="divider"></div>
 
       <div class="field">
@@ -1084,13 +1132,17 @@
       <div class="field">
         <label>Your data</label>
         <div class="btn-row">
-          <button class="btn" id="btnExport">Export backup</button>
-          <button class="btn" id="btnImport">Import backup</button>
-          <button class="btn" id="btnRestoreDefaults">Restore starter links</button>
+          <button type="button" class="btn" id="btnExport">Export backup</button>
+          <button type="button" class="btn" id="btnImport">Import backup</button>
+          <button type="button" class="btn" id="btnRestoreDefaults">Restore starter links</button>
         </div>
+        <label class="check-row">
+          <input type="checkbox" id="exportIncludeKey">
+          Include Claude API key in backup
+        </label>
         <div class="hint">
           Everything lives in this browser only. Export writes a JSON file with your
-          shortcuts, notes, tasks and settings.
+          shortcuts, notes, tasks and settings (your API key is excluded unless checked).
         </div>
       </div>
       <input type="file" id="importFile" accept="application/json,.json" style="display:none">
@@ -1100,7 +1152,7 @@
         <b style="color:var(--muted)">Shortcuts</b><br>
         <span class="kbd">Ctrl</span> <span class="kbd">K</span> or <span class="kbd">/</span> — search ·
         <span class="kbd">Ctrl</span> <span class="kbd">J</span> — Claude ·
-        <span class="kbd">↑ ↓</span> — pick a result ·
+        <span class="kbd">↑ ↓ ← →</span> — pick a result ·
         <span class="kbd">Esc</span> — close
       </div>
     </div>
@@ -1108,33 +1160,33 @@
 </aside>
 
 <!-- ============ MODALS ============ -->
-<div class="overlay" id="siteModal">
+<div class="overlay" id="siteModal" role="dialog" aria-modal="true" aria-labelledby="siteModalTitle" aria-hidden="true">
   <div class="modal">
     <h3 id="siteModalTitle">Add shortcut</h3>
     <div class="field">
-      <label>Section</label>
+      <label for="mSection">Section</label>
       <select id="mSection"></select>
     </div>
     <div class="field">
-      <label>URL</label>
+      <label for="mUrl">URL</label>
       <input type="text" id="mUrl" placeholder="github.com" autocomplete="off" spellcheck="false">
     </div>
     <div class="field">
-      <label>Name</label>
+      <label for="mName">Name</label>
       <input type="text" id="mName" placeholder="GitHub" autocomplete="off">
     </div>
     <div class="btn-row" style="margin-top:22px">
-      <button class="btn ghost" data-close style="flex:1">Cancel</button>
-      <button class="btn primary" id="mSave" style="flex:2">Save</button>
+      <button type="button" class="btn ghost" data-close style="flex:1">Cancel</button>
+      <button type="button" class="btn primary" id="mSave" style="flex:2">Save</button>
     </div>
   </div>
 </div>
 
-<div class="overlay" id="sectionModal">
+<div class="overlay" id="sectionModal" role="dialog" aria-modal="true" aria-labelledby="sectionModalTitle" aria-hidden="true">
   <div class="modal">
     <h3 id="sectionModalTitle">New section</h3>
     <div class="field">
-      <label>Name</label>
+      <label for="sName">Name</label>
       <input type="text" id="sName" placeholder="Work" autocomplete="off">
     </div>
     <div class="field">
@@ -1142,15 +1194,15 @@
       <div class="emoji-row" id="sEmoji"></div>
     </div>
     <div class="btn-row" style="margin-top:22px">
-      <button class="btn ghost" data-close style="flex:1">Cancel</button>
-      <button class="btn primary" id="sSave" style="flex:2">Save</button>
+      <button type="button" class="btn ghost" data-close style="flex:1">Cancel</button>
+      <button type="button" class="btn primary" id="sSave" style="flex:2">Save</button>
     </div>
   </div>
 </div>
 
-<div class="toast" id="toast">
+<div class="toast" id="toast" role="status" aria-live="polite">
   <span id="toastMsg">Removed</span>
-  <button id="toastAction">Undo</button>
+  <button type="button" id="toastAction">Undo</button>
 </div>
 
 <script>
@@ -1167,9 +1219,10 @@ const K = {
   icons:   "hp.sectionIcons",
   focus:   "hp.focus",
   engine:  "hp.engine",
-  geo:     "hp.geo",
-  pomo:    "hp.pomo",
-  facts:   "hp.facts"
+  geo:         "hp.geo",
+  weatherUnit: "hp.weatherUnit",
+  pomo:        "hp.pomo",
+  facts:       "hp.facts"
 };
 
 function load(key, fallback) {
@@ -1229,11 +1282,29 @@ if (ai.mode !== "api" && ai.mode !== "subscription") ai.mode = ai.key ? "api" : 
 let icons   = load(K.icons,   {});
 let engine  = load(K.engine,  "google");
 let geo     = load(K.geo,     null);
+let weatherUnit = load(K.weatherUnit, "C");
+if (weatherUnit !== "C" && weatherUnit !== "F") weatherUnit = "C";
 let pomo    = load(K.pomo,    { date: "", count: 0 });
 let facts   = load(K.facts,   { seed: null, learnedLast: "", streak: 0, count: 0, collapsed: false, hidden: false });
 
 const $  = (sel) => document.querySelector(sel);
 const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+
+function normalizeUrl(raw) {
+  const trimmed = String(raw || "").trim();
+  if (!trimmed || /\s/.test(trimmed)) return null;
+  const explicit = /^https?:\/\//i.test(trimmed);
+  if (!explicit && /^(javascript|data|vbscript|file|mailto|tel):/i.test(trimmed)) return null;
+  if (!explicit && /^[a-z][a-z0-9+.-]*:\/\//i.test(trimmed)) return null;
+  try {
+    const parsed = new URL(explicit ? trimmed : "https://" + trimmed);
+    if ((parsed.protocol !== "http:" && parsed.protocol !== "https:") || !parsed.hostname) return null;
+    if (!explicit && !parsed.hostname.includes(".") && parsed.hostname !== "localhost") return null;
+    return parsed.href;
+  } catch (e) {
+    return null;
+  }
+}
 
 /* ============================================================================
    2. THEME + PROFILE
@@ -1253,13 +1324,15 @@ function applyTheme() {
     : theme.mode;
   document.documentElement.dataset.theme = mode;
   document.documentElement.style.setProperty("--accent", theme.accent);
+  const metaTheme = document.querySelector('meta[name="theme-color"]');
+  if (metaTheme) metaTheme.setAttribute("content", mode === "light" ? "#f4f0ea" : "#0a0a0c");
   $$("#themeSeg button").forEach(b => b.classList.toggle("on", b.dataset.mode === theme.mode));
   $$("#swatches .swatch").forEach(s => s.classList.toggle("on", s.dataset.hex === theme.accent));
 }
 
 function initials(name) {
   const parts = (name || "").trim().split(/\s+/).filter(Boolean);
-  if (!parts.length) return "JS";
+  if (!parts.length) return "✦";
   if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
   return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
 }
@@ -1294,6 +1367,20 @@ function escapeHtml(s) {
    3. CLOCK + CALENDAR
    ============================================================================ */
 let calCursor = new Date();
+let lastDayKey = null;
+
+function handleMidnightRollover(dk) {
+  const storedFocus = load(K.focus, { date: "", text: "" });
+  $("#focusInput").value = storedFocus.date === dk ? storedFocus.text : "";
+  factIdx = dailyFactIndex();
+  paintFact();
+  $("#pomoCount").textContent = pomo.date === dk ? pomo.count : 0;
+  paintGreeting();
+  if ($("#cal").classList.contains("show")) {
+    calCursor = new Date();
+    renderCalendar();
+  }
+}
 
 function tickClock() {
   const now = new Date();
@@ -1304,8 +1391,18 @@ function tickClock() {
   $("#clockDate").textContent = now.toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" });
 
   const end = new Date(now); end.setHours(24, 0, 0, 0);
-  const hoursLeft = Math.max(0, Math.round((end - now) / 3600000));
-  $("#uptimePill").textContent = hoursLeft > 0 ? `⏳ ${hoursLeft}h left today` : "⏳ new day";
+  const minsLeft = Math.max(0, Math.floor((end - now) / 60000));
+  const hrsLeft = Math.floor(minsLeft / 60);
+  $("#uptimePill").textContent = hrsLeft > 0
+    ? `⏳ ${hrsLeft}h left today`
+    : (minsLeft > 0 ? `⏳ ${minsLeft}m left today` : "⏳ new day");
+
+  const dk = todayKey();
+  if (lastDayKey === null) lastDayKey = dk;
+  else if (dk !== lastDayKey) {
+    lastDayKey = dk;
+    handleMidnightRollover(dk);
+  }
 }
 
 function renderCalendar() {
@@ -1345,6 +1442,7 @@ $("#dateBtn").addEventListener("click", (e) => {
   if (opening) { calCursor = new Date(); renderCalendar(); }
   cal.classList.toggle("show", opening);
   $("#dateBtn").classList.toggle("active", opening);
+  $("#dateBtn").setAttribute("aria-expanded", String(opening));
 });
 $("#cal").addEventListener("click", e => e.stopPropagation());
 $("#calPrev").addEventListener("click", () => { calCursor.setMonth(calCursor.getMonth() - 1); renderCalendar(); });
@@ -1352,6 +1450,7 @@ $("#calNext").addEventListener("click", () => { calCursor.setMonth(calCursor.get
 document.addEventListener("click", () => {
   $("#cal").classList.remove("show");
   $("#dateBtn").classList.remove("active");
+  $("#dateBtn").setAttribute("aria-expanded", "false");
 });
 
 /* ============================================================================
@@ -1490,6 +1589,7 @@ function paintFact() {
   $("#factStreak").textContent = bits.join(" · ");
 
   $("#factCard").classList.toggle("collapsed", !!facts.collapsed);
+  $("#factCollapse").setAttribute("aria-expanded", String(!facts.collapsed));
 }
 
 $("#factLearned").addEventListener("click", () => {
@@ -1563,6 +1663,19 @@ function faviconFor(url) {
 
 let dragSrc = null;
 
+function moveSection(section, delta) {
+  const keys = Object.keys(sites);
+  const idx = keys.indexOf(section);
+  const next = idx + delta;
+  if (idx < 0 || next < 0 || next >= keys.length) return;
+  [keys[idx], keys[next]] = [keys[next], keys[idx]];
+  const rebuilt = {};
+  keys.forEach(k => { rebuilt[k] = sites[k]; });
+  sites = rebuilt;
+  persistSites();
+  renderBoard();
+}
+
 function renderBoard() {
   const board = $("#board");
   board.innerHTML = "";
@@ -1573,7 +1686,7 @@ function renderBoard() {
     return;
   }
 
-  names.forEach(section => {
+  names.forEach((section, secIdx) => {
     const wrap = document.createElement("div");
     wrap.className = "section";
     wrap.dataset.section = section;
@@ -1585,9 +1698,13 @@ function renderBoard() {
       <h2><span class="emoji">${iconFor(section)}</span>${escapeHtml(section)}</h2>
       <span class="count">${sites[section].length}</span>
       <div class="section-tools">
-        <button class="mini-btn" data-act="rename" title="Rename section">✎</button>
-        <button class="mini-btn danger" data-act="remove" title="Delete section">✕</button>
+        <button type="button" class="mini-btn" data-act="up" title="Move section up" aria-label="Move section up"${secIdx === 0 ? " disabled" : ""}>↑</button>
+        <button type="button" class="mini-btn" data-act="down" title="Move section down" aria-label="Move section down"${secIdx === names.length - 1 ? " disabled" : ""}>↓</button>
+        <button type="button" class="mini-btn" data-act="rename" title="Rename section" aria-label="Rename section">✎</button>
+        <button type="button" class="mini-btn danger" data-act="remove" title="Delete section" aria-label="Delete section">✕</button>
       </div>`;
+    head.querySelector('[data-act="up"]').addEventListener("click", () => moveSection(section, -1));
+    head.querySelector('[data-act="down"]').addEventListener("click", () => moveSection(section, 1));
     head.querySelector('[data-act="rename"]').addEventListener("click", () => openSectionModal(section));
     head.querySelector('[data-act="remove"]').addEventListener("click", () => deleteSection(section));
     wrap.appendChild(head);
@@ -1600,16 +1717,17 @@ function renderBoard() {
       grid.appendChild(buildCard(section, site, index));
     });
 
-    const add = document.createElement("div");
+    const add = document.createElement("button");
+    add.type = "button";
     add.className = "card add-card";
     add.innerHTML = `<div class="plus">+</div><div class="name">Add</div>`;
     add.addEventListener("click", () => openSiteModal({ section }));
     grid.appendChild(add);
 
     // dropping into blank space appends to the end of this section
-    grid.addEventListener("dragover", e => e.preventDefault());
+    grid.addEventListener("dragover", e => { if (dragSrc) e.preventDefault(); });
     grid.addEventListener("drop", e => {
-      if (e.target.closest(".card")) return;
+      if (!dragSrc || e.target.closest(".card")) return;
       e.preventDefault();
       moveSite(dragSrc, { section, index: sites[section].length });
     });
@@ -1622,44 +1740,71 @@ function renderBoard() {
 }
 
 function buildCard(section, site, index) {
-  const card = document.createElement("div");
+  const safeHref = normalizeUrl(site.url);
+  const card = document.createElement("a");
   card.className = "card";
+  card.href = safeHref || "#";
+  if (safeHref) {
+    card.target = "_blank";
+    card.rel = "noopener noreferrer";
+  }
   card.title = site.url;
   card.draggable = true;
   card.dataset.section = section;
   card.dataset.index = index;
-  card.dataset.search = (site.name + " " + site.url).toLowerCase();
+  card.dataset.search = ((site.name || "") + " " + (site.url || "")).toLowerCase();
 
-  const img = document.createElement("img");
-  img.className = "ico";
-  img.alt = "";
-  img.loading = "lazy";
-  img.src = faviconFor(site.url);
-  img.addEventListener("error", () => {
+  const makeLetter = () => {
     const letter = document.createElement("div");
     letter.className = "letter";
-    letter.textContent = (site.name || "?").trim()[0].toUpperCase();
-    img.replaceWith(letter);
-  });
+    const ch = (site.name || "").trim()[0];
+    letter.textContent = (ch || "?").toUpperCase();
+    return letter;
+  };
+
+  const iconSrc = safeHref ? faviconFor(safeHref) : "";
+  let iconEl;
+  if (iconSrc) {
+    const img = document.createElement("img");
+    img.className = "ico";
+    img.alt = "";
+    img.loading = "lazy";
+    img.src = iconSrc;
+    const toLetter = () => { if (img.parentNode) img.replaceWith(makeLetter()); };
+    img.addEventListener("error", toLetter);
+    img.addEventListener("load", () => {
+      if (img.src.includes("google.com/s2/favicons") && img.naturalWidth <= 16) toLetter();
+    });
+    iconEl = img;
+  } else {
+    iconEl = makeLetter();
+  }
 
   const name = document.createElement("div");
   name.className = "name";
-  name.textContent = site.name;
+  name.textContent = site.name || "Untitled";
 
   const tools = document.createElement("div");
   tools.className = "card-tools";
-  tools.innerHTML = `<button data-act="edit" title="Edit">✎</button><button class="del" data-act="del" title="Remove">✕</button>`;
+  tools.innerHTML = `<button type="button" data-act="edit" title="Edit" aria-label="Edit shortcut">✎</button><button type="button" class="del" data-act="del" title="Remove" aria-label="Remove shortcut">✕</button>`;
   tools.querySelector('[data-act="edit"]').addEventListener("click", e => {
+    e.preventDefault();
     e.stopPropagation();
     openSiteModal({ section, index });
   });
   tools.querySelector('[data-act="del"]').addEventListener("click", e => {
+    e.preventDefault();
     e.stopPropagation();
     deleteSite(section, index);
   });
 
-  card.append(tools, img, name);
-  card.addEventListener("click", () => window.open(site.url, "_blank", "noopener"));
+  card.append(tools, iconEl, name);
+  if (!safeHref) {
+    card.addEventListener("click", e => {
+      e.preventDefault();
+      showToast("Invalid shortcut URL — edit to fix");
+    });
+  }
 
   card.addEventListener("dragstart", e => {
     dragSrc = { section, index };
@@ -1667,13 +1812,21 @@ function buildCard(section, site, index) {
     e.dataTransfer.effectAllowed = "move";
     e.dataTransfer.setData("text/plain", site.url);
   });
-  card.addEventListener("dragend", () => card.classList.remove("dragging"));
+  card.addEventListener("dragend", () => {
+    dragSrc = null;
+    card.classList.remove("dragging");
+    $$(".card.drop-target").forEach(c => c.classList.remove("drop-target"));
+  });
   card.addEventListener("dragover", e => {
+    if (!dragSrc) return;
     e.preventDefault();
     card.classList.add("drop-target");
   });
-  card.addEventListener("dragleave", () => card.classList.remove("drop-target"));
+  card.addEventListener("dragleave", e => {
+    if (!card.contains(e.relatedTarget)) card.classList.remove("drop-target");
+  });
   card.addEventListener("drop", e => {
+    if (!dragSrc) return;
     e.preventDefault();
     e.stopPropagation();
     card.classList.remove("drop-target");
@@ -1803,20 +1956,54 @@ function visibleCards() {
   return $$(".card:not(.add-card)").filter(c => c.style.display !== "none" && c.closest(".section").style.display !== "none");
 }
 
-function moveFocus(delta) {
+function moveFocus(dir) {
   const cards = visibleCards();
   if (!cards.length) return;
   if (focusIdx >= 0 && cards[focusIdx]) cards[focusIdx].classList.remove("focused");
-  focusIdx = (focusIdx + delta + cards.length) % cards.length;
+
+  if (focusIdx < 0) {
+    focusIdx = dir === "up" || dir === "left" ? cards.length - 1 : 0;
+  } else if (dir === "left" || dir === "right") {
+    const delta = dir === "right" ? 1 : -1;
+    focusIdx = (focusIdx + delta + cards.length) % cards.length;
+  } else {
+    const rects = cards.map(c => c.getBoundingClientRect());
+    const cur = rects[focusIdx];
+    const curCx = cur.left + cur.width / 2;
+    const rowTol = Math.max(20, cur.height * 0.4);
+    const candidates = rects
+      .map((r, i) => ({ i, r, cx: r.left + r.width / 2 }))
+      .filter(({ r }) => dir === "down" ? r.top > cur.top + rowTol : r.top < cur.top - rowTol);
+
+    if (!candidates.length) {
+      if (dir === "up") {
+        focusIdx = -1;
+        $("#searchHint").textContent = searchInput.value.trim() ? "Enter to search" : "Ctrl K";
+        return;
+      }
+      focusIdx = 0;
+    } else {
+      const targetTop = dir === "down"
+        ? Math.min(...candidates.map(c => c.r.top))
+        : Math.max(...candidates.map(c => c.r.top));
+      const row = candidates.filter(c => Math.abs(c.r.top - targetTop) <= rowTol);
+      row.sort((a, b) => Math.abs(a.cx - curCx) - Math.abs(b.cx - curCx));
+      focusIdx = row[0].i;
+    }
+  }
+
   cards[focusIdx].classList.add("focused");
   cards[focusIdx].scrollIntoView({ block: "nearest", behavior: "smooth" });
+  $("#searchHint").textContent = "Enter to open · ← ↑ → ↓";
 }
 
 searchInput.addEventListener("input", () => applyFilter(searchInput.value));
 
 searchInput.addEventListener("keydown", e => {
-  if (e.key === "ArrowDown") { e.preventDefault(); moveFocus(1); return; }
-  if (e.key === "ArrowUp")   { e.preventDefault(); moveFocus(-1); return; }
+  if (e.key === "ArrowDown") { e.preventDefault(); moveFocus("down"); return; }
+  if (e.key === "ArrowUp")   { e.preventDefault(); moveFocus("up"); return; }
+  if (e.key === "ArrowRight" && focusIdx >= 0) { e.preventDefault(); moveFocus("right"); return; }
+  if (e.key === "ArrowLeft"  && focusIdx >= 0) { e.preventDefault(); moveFocus("left"); return; }
   if (e.key === "Escape")    { searchInput.value = ""; applyFilter(""); searchInput.blur(); return; }
   if (e.key !== "Enter") return;
 
@@ -1826,7 +2013,8 @@ searchInput.addEventListener("keydown", e => {
   const q = searchInput.value.trim();
   if (!q) return;
   const looksLikeUrl = /^https?:\/\//i.test(q) || (/^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(q) && !q.includes(" "));
-  const url = looksLikeUrl ? (/^https?:\/\//i.test(q) ? q : "https://" + q) : ENGINES[engine](q);
+  const candidateUrl = looksLikeUrl ? normalizeUrl(q) : null;
+  const url = candidateUrl || ENGINES[engine](q);
   window.open(url, "_blank", "noopener");
   searchInput.value = "";
   applyFilter("");
@@ -1880,9 +2068,10 @@ $("#mUrl").addEventListener("blur", () => {
 $("#mSave").addEventListener("click", () => {
   const section = $("#mSection").value;
   const name = $("#mName").value.trim();
-  let url = $("#mUrl").value.trim();
-  if (!name || !url) { showToast("Both a URL and a name are needed"); return; }
-  if (!/^https?:\/\//i.test(url)) url = "https://" + url;
+  const rawUrl = $("#mUrl").value.trim();
+  if (!name || !rawUrl) { showToast("Both a URL and a name are needed"); return; }
+  const url = normalizeUrl(rawUrl);
+  if (!url) { showToast("Enter a valid http(s) URL"); $("#mUrl").focus(); return; }
 
   if (siteEditTarget) {
     const site = sites[siteEditTarget.section][siteEditTarget.index];
@@ -1914,7 +2103,9 @@ function openSectionModal(existing) {
   row.innerHTML = "";
   EMOJIS.forEach(em => {
     const b = document.createElement("button");
+    b.type = "button";
     b.textContent = em;
+    b.setAttribute("aria-label", "Icon " + em);
     b.classList.toggle("on", em === sectionEmoji);
     b.addEventListener("click", () => {
       sectionEmoji = em;
@@ -1956,15 +2147,39 @@ $("#sSave").addEventListener("click", () => {
   closeOverlay("#sectionModal");
 });
 
-function openOverlay(sel)  { $(sel).classList.add("open"); }
-function closeOverlay(sel) { $(sel).classList.remove("open"); }
+let lastFocusBeforeModal = null;
+function openOverlay(sel) {
+  const ov = $(sel);
+  if (!ov.classList.contains("open")) lastFocusBeforeModal = document.activeElement;
+  ov.classList.add("open");
+  ov.setAttribute("aria-hidden", "false");
+}
+function closeOverlay(sel) {
+  const ov = $(sel);
+  if (!ov.classList.contains("open")) return;
+  ov.classList.remove("open");
+  ov.setAttribute("aria-hidden", "true");
+  if (lastFocusBeforeModal && lastFocusBeforeModal.isConnected) {
+    lastFocusBeforeModal.focus();
+  }
+  lastFocusBeforeModal = null;
+}
 
 $$(".overlay").forEach(ov => {
-  ov.addEventListener("click", e => { if (e.target === ov) ov.classList.remove("open"); });
-  ov.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", () => ov.classList.remove("open")));
+  ov.addEventListener("click", e => { if (e.target === ov) closeOverlay("#" + ov.id); });
+  ov.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", () => closeOverlay("#" + ov.id)));
   ov.querySelectorAll("input").forEach(inp => inp.addEventListener("keydown", e => {
     if (e.key === "Enter") ov.querySelector(".btn.primary").click();
   }));
+  ov.addEventListener("keydown", e => {
+    if (e.key !== "Tab") return;
+    const focusables = Array.from(ov.querySelectorAll('button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'))
+      .filter(el => el.offsetParent !== null);
+    if (!focusables.length) return;
+    const first = focusables[0], last = focusables[focusables.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
 });
 
 $("#btnAddSite").addEventListener("click", () => openSiteModal());
@@ -1975,27 +2190,36 @@ $("#btnAddSection").addEventListener("click", () => openSectionModal());
    ============================================================================ */
 const PANEL_TITLES = { ai: "Ask Claude", tasks: "Tasks", notes: "Notes", timer: "Focus timer", settings: "Settings" };
 let activeView = null;
+let lastFocusBeforePanel = null;
 
 function openView(view) {
   if (activeView === view) { closePanel(); return; }
+  if (!activeView) lastFocusBeforePanel = document.activeElement;
   activeView = view;
   $("#panelTitle").textContent = PANEL_TITLES[view];
   $$(".panel-view").forEach(v => v.classList.toggle("active", v.id === "view-" + view));
   $(".panel-body").style.display = view === "ai" ? "none" : "";
   $("#view-ai").style.display = view === "ai" ? "flex" : "none";
   $("#panel").classList.add("open");
+  $("#panel").setAttribute("aria-hidden", "false");
   document.querySelector(".dock").classList.add("shifted");
   $$(".dock button").forEach(b => b.classList.toggle("active", b.dataset.view === view));
 
   const extra = $("#panelExtra");
   if (view === "ai") {
     extra.style.display = ""; extra.textContent = "🗑"; extra.title = "Clear conversation";
+    extra.setAttribute("aria-label", "Clear conversation");
     extra.onclick = clearChat;
   } else if (view === "tasks") {
     extra.style.display = ""; extra.textContent = "🧹"; extra.title = "Clear completed";
+    extra.setAttribute("aria-label", "Clear completed tasks");
     extra.onclick = () => { tasks = tasks.filter(t => !t.done); save(K.tasks, tasks); renderTasks(); };
+  } else if (view === "notes") {
+    extra.style.display = ""; extra.textContent = "📋"; extra.title = "Copy notes";
+    extra.setAttribute("aria-label", "Copy notes to clipboard");
+    extra.onclick = () => copyText(notesArea.value).then(() => showToast("Notes copied"));
   } else {
-    extra.style.display = "none"; extra.onclick = null;
+    extra.style.display = "none"; extra.onclick = null; extra.removeAttribute("aria-label");
   }
 
   if (view === "ai") setTimeout(() => $("#chatInput").focus(), 300);
@@ -2005,8 +2229,13 @@ function openView(view) {
 function closePanel() {
   activeView = null;
   $("#panel").classList.remove("open");
+  $("#panel").setAttribute("aria-hidden", "true");
   document.querySelector(".dock").classList.remove("shifted");
   $$(".dock button").forEach(b => b.classList.remove("active"));
+  if (lastFocusBeforePanel && lastFocusBeforePanel.isConnected) {
+    lastFocusBeforePanel.focus();
+  }
+  lastFocusBeforePanel = null;
 }
 
 $$(".dock button").forEach(b => b.addEventListener("click", () => openView(b.dataset.view)));
@@ -2030,8 +2259,34 @@ function renderTasks() {
   tasks.forEach((t, i) => {
     const el = document.createElement("div");
     el.className = "task" + (t.done ? " done" : "");
-    el.innerHTML = `<div class="box">${t.done ? "✓" : ""}</div><div class="txt"></div><button class="mini-btn rm danger">✕</button>`;
-    el.querySelector(".txt").textContent = t.text;
+    el.innerHTML = `<button type="button" class="box" aria-pressed="${!!t.done}" aria-label="${t.done ? "Mark task incomplete" : "Mark task complete"}">${t.done ? "✓" : ""}</button><div class="txt" title="Double-click to edit"></div><button type="button" class="mini-btn rm danger" aria-label="Remove task">✕</button>`;
+    const txtEl = el.querySelector(".txt");
+    txtEl.textContent = t.text;
+    txtEl.addEventListener("dblclick", () => {
+      const inp = document.createElement("input");
+      inp.type = "text";
+      inp.className = "txt-edit";
+      inp.value = t.text;
+      let committed = false;
+      const commit = (apply) => {
+        if (committed) return;
+        committed = true;
+        const next = inp.value.trim();
+        if (apply && next && next !== t.text) {
+          tasks[i].text = next;
+          save(K.tasks, tasks);
+        }
+        renderTasks();
+      };
+      inp.addEventListener("keydown", e => {
+        if (e.key === "Enter") commit(true);
+        else if (e.key === "Escape") { e.stopPropagation(); commit(false); }
+      });
+      inp.addEventListener("blur", () => commit(true));
+      txtEl.replaceWith(inp);
+      inp.focus();
+      inp.select();
+    });
     el.querySelector(".box").addEventListener("click", () => {
       tasks[i].done = !tasks[i].done;
       save(K.tasks, tasks); renderTasks();
@@ -2070,21 +2325,62 @@ function noteMeta() {
 }
 noteMeta();
 let notesTimer = null;
+function flushNotes() {
+  if (!notesTimer) return;
+  clearTimeout(notesTimer);
+  notesTimer = null;
+  save(K.notes, notesArea.value);
+  noteMeta();
+}
 notesArea.addEventListener("input", () => {
   clearTimeout(notesTimer);
-  notesTimer = setTimeout(() => { save(K.notes, notesArea.value); noteMeta(); }, 250);
+  notesTimer = setTimeout(() => { notesTimer = null; save(K.notes, notesArea.value); noteMeta(); }, 250);
+});
+window.addEventListener("beforeunload", flushNotes);
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) flushNotes();
+  else if (timer.running) tickTimer();
 });
 
 /* ============================================================================
    11. FOCUS TIMER
    ============================================================================ */
-let timer = { mode: "focus", remaining: 25 * 60, running: false, handle: null };
+let timer = { mode: "focus", remaining: 25 * 60, running: false, handle: null, endTime: null };
 const RING_LEN = 2 * Math.PI * 88;
 
 function timerTotal() {
-  const focusLen = parseInt($("#focusLen").value, 10) || 25;
-  const breakLen = parseInt($("#breakLen").value, 10) || 5;
+  const focusLen = Math.max(1, Math.min(180, parseInt($("#focusLen").value, 10) || 25));
+  const breakLen = Math.max(1, Math.min(60, parseInt($("#breakLen").value, 10) || 5));
   return (timer.mode === "focus" ? focusLen : breakLen) * 60;
+}
+
+function playChime() {
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    const ctx = new Ctx();
+    [523.25, 659.25].forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.value = freq;
+      const start = ctx.currentTime + idx * 0.16;
+      gain.gain.setValueAtTime(0.001, start);
+      gain.gain.exponentialRampToValueAtTime(0.14, start + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.55);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(start);
+      osc.stop(start + 0.6);
+    });
+    setTimeout(() => ctx.close().catch(() => {}), 1000);
+  } catch (e) { /* audio unavailable */ }
+}
+
+function notifyTimer(msg) {
+  if ("Notification" in window && Notification.permission === "granted") {
+    try { new Notification("Focus timer", { body: msg }); } catch (e) {}
+  }
 }
 
 function paintTimer() {
@@ -2102,8 +2398,9 @@ function paintTimer() {
 }
 
 function tickTimer() {
-  timer.remaining--;
-  if (timer.remaining <= 0) {
+  if (!timer.running || !timer.endTime) return;
+  const left = Math.max(0, Math.ceil((timer.endTime - Date.now()) / 1000));
+  if (left <= 0) {
     stopTimer();
     if (timer.mode === "focus") {
       if (pomo.date !== todayKey()) pomo = { date: todayKey(), count: 0 };
@@ -2113,20 +2410,34 @@ function tickTimer() {
     }
     timer.mode = timer.mode === "focus" ? "break" : "focus";
     timer.remaining = timerTotal();
-    showToast(timer.mode === "break" ? "Focus block done — take a break ☕" : "Break over — back to it 🎯");
+    const msg = timer.mode === "break" ? "Focus block done — take a break ☕" : "Break over — back to it 🎯";
+    playChime();
+    notifyTimer(msg);
+    showToast(msg);
+    paintTimer();
+    return;
   }
-  paintTimer();
+  if (left !== timer.remaining) {
+    timer.remaining = left;
+    paintTimer();
+  }
 }
 
 function startTimer() {
   if (timer.running) return;
+  if ("Notification" in window && Notification.permission === "default") {
+    Notification.requestPermission().catch(() => {});
+  }
   timer.running = true;
-  timer.handle = setInterval(tickTimer, 1000);
+  timer.endTime = Date.now() + timer.remaining * 1000;
+  timer.handle = setInterval(tickTimer, 250);
   paintTimer();
 }
 function stopTimer() {
   timer.running = false;
+  timer.endTime = null;
   clearInterval(timer.handle);
+  timer.handle = null;
   paintTimer();
 }
 
@@ -2154,33 +2465,86 @@ const WEATHER = {
   96: ["⛈", "Thunderstorm"], 99: ["⛈", "Severe storm"]
 };
 
-async function loadWeather(lat, lon) {
+let lastWeather = null;
+
+function renderWeatherPill() {
+  if (!lastWeather) return;
+  const [icon, label] = WEATHER[lastWeather.code] || ["🌡", "Now"];
+  const val = weatherUnit === "F"
+    ? Math.round(lastWeather.tempC * 9 / 5 + 32)
+    : Math.round(lastWeather.tempC);
+  $("#weatherPill").textContent = `${icon} ${val}°${weatherUnit} · ${label}`;
+  $("#weatherPill").style.display = "";
+  $("#weatherEnable").style.display = "none";
+}
+
+function syncWeatherControls() {
+  $$("#weatherUnitSeg button").forEach(b => b.classList.toggle("on", b.dataset.unit === weatherUnit));
+  $("#btnWeatherClear").disabled = !geo;
+  $("#weatherSettingsHint").textContent = geo
+    ? `Saved coordinates (${geo.lat}, ${geo.lon}) — stored locally only.`
+    : "Location is optional and stored only in this browser.";
+}
+
+async function loadWeather(lat, lon, manual = false) {
   try {
     const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code&timezone=auto`);
     if (!res.ok) throw new Error("weather request failed");
     const data = await res.json();
-    const code = data.current.weather_code;
-    const [icon, label] = WEATHER[code] || ["🌡", "Now"];
-    $("#weatherPill").textContent = `${icon} ${Math.round(data.current.temperature_2m)}°C · ${label}`;
-    $("#weatherPill").style.display = "";
-    $("#weatherEnable").style.display = "none";
+    lastWeather = { tempC: data.current.temperature_2m, code: data.current.weather_code };
+    renderWeatherPill();
+    if (manual) showToast("Weather updated");
   } catch (e) {
-    $("#weatherEnable").textContent = "📍 Weather unavailable";
+    if (lastWeather && manual) showToast("Could not refresh weather");
+    else if (!lastWeather) $("#weatherEnable").textContent = geo ? "📍 Retry weather" : "📍 Weather unavailable";
   }
 }
 
 $("#weatherEnable").addEventListener("click", () => {
+  if (geo) {
+    $("#weatherEnable").textContent = "📍 Loading…";
+    loadWeather(geo.lat, geo.lon, true);
+    return;
+  }
   if (!navigator.geolocation) { $("#weatherEnable").textContent = "📍 Not supported"; return; }
   $("#weatherEnable").textContent = "📍 Locating…";
   navigator.geolocation.getCurrentPosition(
     pos => {
       geo = { lat: pos.coords.latitude.toFixed(3), lon: pos.coords.longitude.toFixed(3) };
       save(K.geo, geo);
+      syncWeatherControls();
       loadWeather(geo.lat, geo.lon);
     },
     () => { $("#weatherEnable").textContent = "📍 Location denied"; },
     { timeout: 8000 }
   );
+});
+
+$("#weatherPill").addEventListener("click", () => {
+  if (geo) loadWeather(geo.lat, geo.lon, true);
+});
+
+$$("#weatherUnitSeg button").forEach(b => b.addEventListener("click", () => {
+  weatherUnit = b.dataset.unit;
+  save(K.weatherUnit, weatherUnit);
+  syncWeatherControls();
+  renderWeatherPill();
+}));
+
+$("#btnWeatherRefresh").addEventListener("click", () => {
+  if (geo) loadWeather(geo.lat, geo.lon, true);
+  else $("#weatherEnable").click();
+});
+
+$("#btnWeatherClear").addEventListener("click", () => {
+  geo = null;
+  lastWeather = null;
+  localStorage.removeItem(K.geo);
+  $("#weatherPill").style.display = "none";
+  $("#weatherEnable").style.display = "";
+  $("#weatherEnable").textContent = "📍 Show weather";
+  syncWeatherControls();
+  showToast("Location cleared");
 });
 
 if (geo) loadWeather(geo.lat, geo.lon);
@@ -2321,12 +2685,21 @@ function bubble(kind, text) {
   return el;
 }
 
-// Deliberately small: bold, inline code, and fenced blocks. Everything is escaped first.
+// Deliberately small: fenced blocks, inline code, bold, and http(s) links. Everything is escaped first.
 function renderMarkdown(text) {
+  const blocks = [];
   let out = escapeHtml(text);
-  out = out.replace(/```(\w*)\n([\s\S]*?)```/g, (_, lang, code) => `<pre><code>${code}</code></pre>`);
-  out = out.replace(/`([^`\n]+)`/g, "<code>$1</code>");
+  out = out.replace(/```(\w*)\n([\s\S]*?)```/g, (_, lang, code) => {
+    blocks.push(`<pre><code>${code}</code></pre>`);
+    return `\u0000B${blocks.length - 1}\u0000`;
+  });
+  out = out.replace(/`([^`\n]+)`/g, (_, code) => {
+    blocks.push(`<code>${code}</code>`);
+    return `\u0000B${blocks.length - 1}\u0000`;
+  });
   out = out.replace(/\*\*([^*\n]+)\*\*/g, "<b>$1</b>");
+  out = out.replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+  out = out.replace(/\u0000B(\d+)\u0000/g, (_, i) => blocks[Number(i)]);
   return out;
 }
 
@@ -2506,9 +2879,37 @@ async function sendChat() {
       }
     } else {
       out.remove();
+      const userBubble = chatLog.lastElementChild?.classList.contains("user") ? chatLog.lastElementChild : null;
       const e = document.createElement("div");
       e.className = "msg err";
-      e.textContent = "⚠ " + err.message;
+      const msgSpan = document.createElement("div");
+      msgSpan.textContent = "⚠ " + err.message;
+      const actions = document.createElement("div");
+      actions.className = "err-actions";
+      const retryBtn = document.createElement("button");
+      retryBtn.type = "button";
+      retryBtn.className = "err-btn";
+      retryBtn.textContent = "Retry";
+      retryBtn.addEventListener("click", () => {
+        e.remove();
+        if (userBubble) userBubble.remove();
+        chatInput.value = text;
+        autoGrow();
+        sendChat();
+      });
+      const editBtn = document.createElement("button");
+      editBtn.type = "button";
+      editBtn.className = "err-btn";
+      editBtn.textContent = "Edit";
+      editBtn.addEventListener("click", () => {
+        e.remove();
+        if (userBubble) userBubble.remove();
+        chatInput.value = text;
+        autoGrow();
+        chatInput.focus();
+      });
+      actions.append(retryBtn, editBtn);
+      e.append(msgSpan, actions);
       chatLog.appendChild(e);
       ai.history.pop();
       save(K.ai, ai);
@@ -2549,7 +2950,17 @@ $$("#setModeSeg button").forEach(b => b.addEventListener("click", () => {
   renderChat();
 }));
 
-$("#setModel").value = ai.model;
+if (ai.model && !Array.from($("#setModel").options).some(o => o.value === ai.model)) {
+  const opt = document.createElement("option");
+  opt.value = ai.model;
+  opt.textContent = `${ai.model} (saved)`;
+  $("#setModel").appendChild(opt);
+}
+$("#setModel").value = ai.model || "claude-opus-5";
+if (!$("#setModel").value) {
+  ai.model = "claude-opus-5";
+  $("#setModel").value = ai.model;
+}
 $("#setModel").addEventListener("change", () => { ai.model = $("#setModel").value; save(K.ai, ai); });
 
 $$("#themeSeg button").forEach(b => b.addEventListener("click", () => {
@@ -2583,10 +2994,20 @@ $$("#factSeg button").forEach(b => b.addEventListener("click", () => {
 })();
 
 $("#btnExport").addEventListener("click", () => {
+  const includeKey = $("#exportIncludeKey").checked;
   const dump = {};
   Object.values(K).forEach(key => {
     const raw = localStorage.getItem(key);
-    if (raw !== null) dump[key] = raw;
+    if (raw === null) return;
+    if (key === K.ai && !includeKey) {
+      try {
+        const copy = JSON.parse(raw);
+        if (copy && typeof copy === "object") copy.key = "";
+        dump[key] = JSON.stringify(copy);
+        return;
+      } catch (e) { /* fall back to raw if malformed */ }
+    }
+    dump[key] = raw;
   });
   const blob = new Blob([JSON.stringify({ exported: new Date().toISOString(), data: dump }, null, 2)], { type: "application/json" });
   const a = document.createElement("a");
@@ -2594,7 +3015,7 @@ $("#btnExport").addEventListener("click", () => {
   a.download = `homepage-backup-${todayKey()}.json`;
   a.click();
   URL.revokeObjectURL(a.href);
-  showToast("Backup downloaded");
+  showToast(includeKey ? "Backup downloaded (includes API key)" : "Backup downloaded (API key excluded)");
 });
 
 $("#btnImport").addEventListener("click", () => $("#importFile").click());
@@ -2604,11 +3025,34 @@ $("#importFile").addEventListener("change", async e => {
   try {
     const parsed = JSON.parse(await file.text());
     const data = parsed.data || parsed;
-    if (!data || typeof data !== "object") throw new Error("Unrecognised file");
+    if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error("Unrecognised file");
+    const allowed = new Set(Object.values(K));
+    const validated = [];
+    for (const [key, raw] of Object.entries(data)) {
+      if (!allowed.has(key)) continue;
+      const serialized = typeof raw === "string" ? raw : JSON.stringify(raw);
+      const val = JSON.parse(serialized);
+      if (key === K.sites) {
+        if (!val || typeof val !== "object" || Array.isArray(val)) throw new Error("Invalid sites shape");
+        const cleanSites = {};
+        for (const [sec, list] of Object.entries(val)) {
+          if (!Array.isArray(list)) continue;
+          cleanSites[sec] = list
+            .filter(item => item && typeof item === "object")
+            .map(item => {
+              const url = normalizeUrl(item.url);
+              return url ? { name: String(item.name || "Untitled"), url, default: !!item.default } : null;
+            })
+            .filter(Boolean);
+        }
+        validated.push([key, JSON.stringify(cleanSites)]);
+      } else {
+        validated.push([key, serialized]);
+      }
+    }
+    if (!validated.length) throw new Error("No valid homepage data in that file");
     if (!confirm("Replace the data in this browser with the contents of this backup?")) return;
-    Object.entries(data).forEach(([key, raw]) => {
-      if (Object.values(K).includes(key)) localStorage.setItem(key, raw);
-    });
+    validated.forEach(([key, serialized]) => localStorage.setItem(key, serialized));
     location.reload();
   } catch (err) {
     showToast("Could not read that backup file");
@@ -2649,7 +3093,13 @@ document.addEventListener("keydown", e => {
   if (e.key === "/" && !typing) { e.preventDefault(); searchInput.focus(); return; }
   if (e.key === "Escape") {
     const open = $$(".overlay.open");
-    if (open.length) { open.forEach(o => o.classList.remove("open")); return; }
+    if (open.length) { open.forEach(o => closeOverlay("#" + o.id)); return; }
+    if ($("#cal").classList.contains("show")) {
+      $("#cal").classList.remove("show");
+      $("#dateBtn").classList.remove("active");
+      $("#dateBtn").setAttribute("aria-expanded", "false");
+      return;
+    }
     if ($("#panel").classList.contains("open")) { closePanel(); return; }
   }
 });
@@ -2666,6 +3116,7 @@ renderBoard();
 renderTasks();
 renderChat();
 syncModeControls();
+syncWeatherControls();
 paintFact();
 syncFactToggle();
 paintTimer();
@@ -2676,7 +3127,13 @@ window.matchMedia("(prefers-color-scheme: light)").addEventListener("change", ()
   if (theme.mode === "auto") applyTheme();
 });
 
-window.addEventListener("load", () => searchInput.focus());
+if (!document.activeElement || document.activeElement === document.body) {
+  searchInput.focus();
+}
+
+if ("serviceWorker" in navigator && location.protocol !== "file:") {
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+}
 </script>
 </body>
 </html>
